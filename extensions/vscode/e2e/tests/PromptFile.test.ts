@@ -9,6 +9,7 @@ import {
 
 import { GlobalActions } from "../actions/Global.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
+import { EditorTestUtils } from "../EditorTestUtils";
 
 describe("Prompt file", () => {
   let editor: TextEditor;
@@ -32,7 +33,7 @@ describe("Prompt file", () => {
 
   afterEach(async function () {
     this.timeout(DEFAULT_TIMEOUT.XL);
-    await editor.clearText();
+    await EditorTestUtils.clearText(editor);
     await new EditorView().closeAllEditors();
   });
 
@@ -66,7 +67,7 @@ describe("Prompt file", () => {
 
       const text = await editor.getText();
       expect(text).to.include("@" + provider);
-      await editor.clearText();
+      await EditorTestUtils.clearText(editor);
     }
 
     // Check that dropdown for properties in preamble works

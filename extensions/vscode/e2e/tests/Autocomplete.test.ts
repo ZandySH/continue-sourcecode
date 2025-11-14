@@ -4,6 +4,7 @@ import { EditorView, TextEditor } from "vscode-extension-tester";
 import { AutocompleteActions } from "../actions/Autocomplete.actions";
 import { GlobalActions } from "../actions/Global.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
+import { EditorTestUtils } from "../EditorTestUtils";
 
 describe("Autocomplete", () => {
   let editor: TextEditor;
@@ -23,7 +24,7 @@ describe("Autocomplete", () => {
 
   afterEach(async function () {
     this.timeout(DEFAULT_TIMEOUT.XL);
-    await editor.clearText();
+    await EditorTestUtils.clearText(editor);
     await new EditorView().closeAllEditors();
   });
 

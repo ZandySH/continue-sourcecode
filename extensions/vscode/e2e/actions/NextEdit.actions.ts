@@ -4,6 +4,7 @@ import { TextEditor, VSBrowser, Workbench } from "vscode-extension-tester";
 import { DEFAULT_TIMEOUT } from "../constants";
 import { NextEditSelectors } from "../selectors/NextEdit.selectors";
 import { TestUtils } from "../TestUtils";
+import { EditorTestUtils } from "../EditorTestUtils";
 
 export class NextEditActions {
   /**
@@ -43,9 +44,9 @@ export class NextEditActions {
    */
   public static async forceNextEdit(editor: TextEditor): Promise<boolean> {
     console.log("Starting forceNextEdit...");
-    await editor.setText("def main():\n   s");
+    await EditorTestUtils.setText(editor, "def main():\n   s");
     console.log("Text set in editor");
-    await editor.moveCursor(2, 4);
+    await EditorTestUtils.moveCursor(editor, 2, 4);
     console.log("Cursor moved to position 2, 4");
 
     await new Workbench().executeCommand("Continue: Force Next Edit");
