@@ -12,6 +12,7 @@ import { GUIActions } from "../actions/GUI.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
 import { GUISelectors } from "../selectors/GUI.selectors";
 import { TestUtils } from "../TestUtils";
+import { EditorTestUtils } from "../EditorTestUtils";
 
 describe("Edit Test", () => {
   let view: WebView;
@@ -32,7 +33,7 @@ describe("Edit Test", () => {
 
     await GUIActions.toggleGui();
 
-    await editor.typeTextAt(1, 1, originalEditorText);
+    await EditorTestUtils.typeTextAt(editor, 1, 1, originalEditorText);
     await editor.selectText(originalEditorText);
 
     await EditActions.invokeEditShortcut(editor);
@@ -56,7 +57,7 @@ describe("Edit Test", () => {
   afterEach(async function () {
     this.timeout(DEFAULT_TIMEOUT.XL);
 
-    await editor.clearText();
+    await EditorTestUtils.clearText(editor);
 
     ({ view } = await GUIActions.switchToReactIframe());
 

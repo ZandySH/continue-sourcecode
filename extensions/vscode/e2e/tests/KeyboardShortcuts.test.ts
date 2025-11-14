@@ -18,6 +18,7 @@ import { KeyboardShortcutsActions } from "../actions/KeyboardShortcuts.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
 import { GUISelectors } from "../selectors/GUI.selectors";
 import { TestUtils } from "../TestUtils";
+import { EditorTestUtils } from "../EditorTestUtils";
 
 describe("Keyboard Shortcuts", () => {
   let driver: WebDriver;
@@ -49,7 +50,7 @@ describe("Keyboard Shortcuts", () => {
     this.timeout(DEFAULT_TIMEOUT.XL * 1000);
     await cleanupChat();
     await view.switchBack();
-    await editor.clearText();
+    await EditorTestUtils.clearText(editor);
     await new EditorView().closeAllEditors();
   });
 
@@ -200,7 +201,7 @@ describe("Keyboard Shortcuts", () => {
   it("Should create a code block when Cmd+L is pressed with text highlighted", async () => {
     const text = "Hello, world!";
 
-    await editor.setText(text);
+    await EditorTestUtils.setText(editor, text);
     await editor.selectText(text);
 
     await GUIActions.executeFocusContinueInputShortcut(driver);
@@ -222,8 +223,8 @@ describe("Keyboard Shortcuts", () => {
   it("Should create a code block with the whole file when Cmd+L is pressed on an empty line", async () => {
     const text = "Hello,\n\n\nworld!";
 
-    await editor.setText(text);
-    await editor.moveCursor(2, 1); //Move cursor to an empty line
+    await EditorTestUtils.setText(editor, text);
+    await EditorTestUtils.moveCursor(editor, 2, 1); //Move cursor to an empty line
 
     await GUIActions.executeFocusContinueInputShortcut(driver);
 
@@ -242,8 +243,8 @@ describe("Keyboard Shortcuts", () => {
   it("Should create a code block when Cmd+L is pressed on a non-empty line", async () => {
     const text = "Hello, world!";
 
-    await editor.setText(text);
-    await editor.moveCursor(1, 7); //Move cursor to the 1st space
+    await EditorTestUtils.setText(editor, text);
+    await EditorTestUtils.moveCursor(editor, 1, 7); //Move cursor to the 1st space
 
     await GUIActions.executeFocusContinueInputShortcut(driver);
 
