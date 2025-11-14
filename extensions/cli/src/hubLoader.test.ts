@@ -32,40 +32,6 @@ vi.mock("jszip", () => ({
 
 const mockedJSZip = vi.fn();
 
-const TRANSIENT_HUB_ERROR = /HTTP 5\d{2}|network|ECONNRESET|ENETUNREACH/i;
-const RETRY_DELAY_MS = 1000;
-const MAX_RETRY_ATTEMPTS = 2;
-
-async function loadHubResourceWithRetry<T>(
-  loader: () => Promise<T>,
-  retries = MAX_RETRY_ATTEMPTS,
-): Promise<T> {
-  let lastError: unknown;
-
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      return await loader();
-    } catch (error) {
-      lastError = error;
-      const message =
-        typeof error === "string"
-          ? error
-          : error instanceof Error
-            ? error.message
-            : "";
-
-      if (!TRANSIENT_HUB_ERROR.test(message) || attempt === retries) {
-        throw error;
-      }
-
-      const backoff = RETRY_DELAY_MS * (attempt + 1);
-      await new Promise((resolve) => setTimeout(resolve, backoff));
-    }
-  }
-
-  throw lastError;
-}
-
 describe("hubLoader", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -380,8 +346,9 @@ describe("hubLoader", () => {
     });
 
     it("should load rule from real hub: sanity/sanity-opinionated", async () => {
-      const result = await loadHubResourceWithRetry(() =>
-        loadPackageFromHub("sanity/sanity-opinionated", ruleProcessor),
+      const result = await loadPackageFromHub(
+        "sanity/sanity-opinionated",
+        ruleProcessor,
       );
 
       expect(result).toBeDefined();
@@ -397,9 +364,7 @@ describe("hubLoader", () => {
       vi.unmock("jszip");
 
       const testSlug = "upstash/context7-mcp";
-      const result = await loadHubResourceWithRetry(() =>
-        loadPackageFromHub(testSlug, mcpProcessor),
-      );
+      const result = await loadPackageFromHub(testSlug, mcpProcessor);
 
       expect(result).toBeDefined();
       expect(typeof result).toBe("object");
@@ -417,9 +382,7 @@ describe("hubLoader", () => {
       vi.unmock("jszip");
 
       const testSlug = "openai/gpt-5";
-      const result = await loadHubResourceWithRetry(() =>
-        loadPackageFromHub(testSlug, modelProcessor),
-      );
+      const result = await loadPackageFromHub(testSlug, modelProcessor);
 
       expect(result).toBeDefined();
       expect(typeof result).toBe("object");
@@ -434,8 +397,9 @@ describe("hubLoader", () => {
     }, 30000);
 
     it("should load prompt from real hub: launchdarkly/using-flags", async () => {
-      const result = await loadHubResourceWithRetry(() =>
-        loadPackageFromHub("launchdarkly/using-flags", promptProcessor),
+      const result = await loadPackageFromHub(
+        "launchdarkly/using-flags",
+        promptProcessor,
       );
 
       expect(result).toBeDefined();

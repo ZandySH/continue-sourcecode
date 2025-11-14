@@ -436,57 +436,6 @@ export async function waitForNextRender(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
-export interface WaitForFrameOptions {
-  timeout?: number;
-  interval?: number;
-}
-
-export async function waitForFrameCondition(
-  lastFrame: () => string | undefined,
-  predicate: (frame: string) => boolean,
-  { timeout = 2000, interval = 50 }: WaitForFrameOptions = {},
-): Promise<string> {
-  const start = Date.now();
-  let frame = lastFrame();
-
-  while (Date.now() - start <= timeout) {
-    if (frame && predicate(frame)) {
-      return frame;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, interval));
-    frame = lastFrame();
-  }
-
-  throw new Error(
-    `Condition not met within ${timeout}ms. Last frame:\n${frame ?? "<undefined>"}`,
-  );
-}
-
-export function waitForFrameToContain(
-  lastFrame: () => string | undefined,
-  text: string,
-  options?: WaitForFrameOptions,
-): Promise<string> {
-  return waitForFrameCondition(
-    lastFrame,
-    (frame) => frame.includes(text),
-    options,
-  );
-}
-
-export function waitForFrameToNotContain(
-  lastFrame: () => string | undefined,
-  text: string,
-  options?: WaitForFrameOptions,
-): Promise<string> {
-  return waitForFrameCondition(
-    lastFrame,
-    (frame) => !frame.includes(text),
-    options,
-  );
-}
-
 /**
  * Helper to check if UI shows remote mode indicators
  */

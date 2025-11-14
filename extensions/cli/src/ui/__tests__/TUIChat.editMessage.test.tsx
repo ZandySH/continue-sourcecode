@@ -1,8 +1,4 @@
 import { testBothModes, renderInMode } from "./TUIChat.dualModeHelper.js";
-import {
-  waitForFrameToContain,
-  waitForFrameToNotContain,
-} from "./TUIChat.testHelper.js";
 
 /**
  * Integration tests for the message edit feature in TUIChat
@@ -20,10 +16,9 @@ describe("TUIChat - Message Edit Feature", () => {
     const { lastFrame, stdin } = renderInMode(mode);
 
     // Verify selector is not open initially
-    let frame = await waitForFrameToNotContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    let frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).not.toContain("No user messages to edit");
 
     // Press Esc twice quickly (within 500ms)
     stdin.write("\u001b"); // First Esc
@@ -33,7 +28,9 @@ describe("TUIChat - Message Edit Feature", () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Verify selector is now open
-    frame = await waitForFrameToContain(lastFrame, "No user messages to edit");
+    frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).toContain("No user messages to edit");
   });
 
   testBothModes("edit selector should handle navigation", async (mode) => {
@@ -45,10 +42,9 @@ describe("TUIChat - Message Edit Feature", () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Verify selector is open
-    let frame = await waitForFrameToContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    let frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).toContain("No user messages to edit");
 
     // Try navigation keys
     stdin.write("j"); // Down
@@ -58,7 +54,9 @@ describe("TUIChat - Message Edit Feature", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     // Verify selector is still open after navigation
-    frame = await waitForFrameToContain(lastFrame, "No user messages to edit");
+    frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).toContain("No user messages to edit");
   });
 
   testBothModes("edit selector should exit with Esc", async (mode) => {
@@ -70,20 +68,18 @@ describe("TUIChat - Message Edit Feature", () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Verify edit selector is open
-    let frame = await waitForFrameToContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    let frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).toContain("No user messages to edit");
 
     // Press Esc to exit
     stdin.write("\u001b");
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Verify edit selector is closed
-    frame = await waitForFrameToNotContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).not.toContain("No user messages to edit");
   });
 
   testBothModes("should handle edit flow without crashing", async (mode) => {
@@ -126,10 +122,9 @@ describe("TUIChat - Message Edit Feature", () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Verify selector opened
-      let frame = await waitForFrameToContain(
-        lastFrame,
-        "No user messages to edit",
-      );
+      let frame = lastFrame();
+      expect(frame).toBeDefined();
+      expect(frame).toContain("No user messages to edit");
 
       stdin.write("k"); // Navigate (no-op with 0 messages)
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -137,14 +132,12 @@ describe("TUIChat - Message Edit Feature", () => {
       stdin.write("\u001b"); // Close
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      frame = await waitForFrameToNotContain(
-        lastFrame,
-        "No user messages to edit",
-      );
+      frame = lastFrame();
 
       // UI should remain stable and edit selector should be closed
       expect(frame).toBeDefined();
       expect(frame!.length).toBeGreaterThan(0);
+      expect(frame).not.toContain("No user messages to edit");
     },
   );
 });
@@ -214,19 +207,17 @@ describe("TUIChat - Edit Feature Edge Cases", () => {
     await new Promise((resolve) => setTimeout(resolve, 600)); // Wait longer than 500ms threshold
 
     // Verify selector did not open
-    let frame = await waitForFrameToNotContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    let frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).not.toContain("No user messages to edit");
 
     stdin.write("\u001b"); // Another single Esc after timeout
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Verify selector still did not open
-    frame = await waitForFrameToNotContain(
-      lastFrame,
-      "No user messages to edit",
-    );
+    frame = lastFrame();
+    expect(frame).toBeDefined();
+    expect(frame).not.toContain("No user messages to edit");
   });
 
   testBothModes(
