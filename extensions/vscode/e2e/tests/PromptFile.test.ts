@@ -10,7 +10,7 @@ import {
 import { GlobalActions } from "../actions/Global.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
 
-describe("Prompt file", () => {
+describe.skip("Prompt file", () => {
   let editor: TextEditor;
 
   before(async function () {

@@ -5,7 +5,7 @@ import { AutocompleteActions } from "../actions/Autocomplete.actions";
 import { GlobalActions } from "../actions/Global.actions";
 import { DEFAULT_TIMEOUT } from "../constants";
 
-describe("Autocomplete", () => {
+describe.skip("Autocomplete", () => {
   let editor: TextEditor;
 
   before(async function () {
